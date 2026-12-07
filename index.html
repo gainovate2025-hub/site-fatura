@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Segunda via da fatura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<p id="demo" class="demo" hidden>Versão de demonstração: nenhuma fatura é enviada.</p>
+<header class="topo-site">
+  <div class="larg">
+    <img src="logo-tim.svg" alt="TIM"><span class="tag">Empresas</span>
+    <button id="abrir-ajuda" class="ajuda" type="button"><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.030-.967-.273-.099-.471-.148-.670.150-.197.297-.767.966-.940 1.164-.173.199-.347.223-.644.075-.297-.150-1.255-.463-2.390-1.475-.883-.788-1.480-1.761-1.653-2.059-.173-.297-.018-.458.130-.606.134-.133.298-.347.446-.520.149-.174.198-.298.298-.497.099-.198.050-.371-.025-.520-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.500-.669-.510-.173-.008-.371-.010-.570-.010-.198 0-.520.074-.792.372-.272.297-1.040 1.016-1.040 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.200 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.360.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.570-.347m-5.421 7.403h-.004a9.870 9.870 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 0 1-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 0 0-3.480-8.413z"/></svg>Tire sua dúvida</button>
+  </div>
+</header>
+<main>
+<div id="entrada">
+  <section class="capa">
+    <div class="larg grade">
+      <div class="esq">
+        <form id="t-cnpj" novalidate>
+          <h1>A fatura da sua empresa, sem espera.</h1>
+          <p class="sub">Digite o CPF ou CNPJ e o número do chip TIM e receba por SMS ou e-mail.</p>
+          <div class="busca">
+            <div class="bloco"><label for="cnpj">CPF ou CNPJ</label><input id="cnpj" inputmode="numeric" autocomplete="off" placeholder="Só números" maxlength="18" aria-describedby="e-cnpj"></div>
+            <div class="bloco"><label for="telefone">Número do chip TIM</label><input id="telefone" type="tel" inputmode="numeric" autocomplete="off" placeholder="(00) 00000-0000" maxlength="15" aria-describedby="e-cnpj"></div>
+            <button class="principal">Ver fatura</button>
+          </div>
+          <p id="e-cnpj" class="erro" role="alert"></p>
+          <button type="button" id="tenho-codigo" class="link" hidden>Já tenho o código da fatura</button>
+        </form>
+        <form id="t-codigo" novalidate hidden>
+          <h1>Ver minha fatura</h1>
+          <p class="sub">Digite o código que apareceu no seu pedido.</p>
+          <div class="bloco"><label for="codigo">Código</label><input id="codigo" autocomplete="off" autocapitalize="characters" maxlength="14" aria-describedby="e-codigo"></div>
+          <p id="e-codigo" class="erro" role="alert"></p>
+          <button class="principal largo">Abrir fatura</button>
+          <button type="button" class="link" data-voltar>Voltar</button>
+        </form>
+        <form id="t-envio" novalidate hidden>
+          <h1>Como você quer receber?</h1>
+          <p class="sub">Por SMS ou e-mail.</p>
+          <fieldset class="opcoes">
+            <legend>Escolha uma opção</legend>
+            <label class="opcao" id="op-sms"><input type="radio" name="metodo" value="sms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8.500 10.500h.1M12 10.500h.1M15.500 10.500h.1"/></svg><span><b>SMS</b><small id="para-sms"></small></span></label>
+            <label class="opcao" id="op-email"><input type="radio" name="metodo" value="email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6h17v12h-17zM4 7l8 6 8-6"/></svg><span><b>E-mail</b><small id="para-email"></small></span></label>
+            <label class="opcao" id="op-site" hidden><input type="radio" name="metodo" value="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM3 9h18M9 21h6M12 17v4"/></svg><span><b>Ver no site</b><small id="para-site"></small></span></label>
+          </fieldset>
+          <p id="aviso-site" class="aviso" role="status" hidden></p>
+          <div class="bloco" id="bloco-email" hidden><label for="email">Seu e-mail</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="nome@empresa.com.br" maxlength="120" aria-describedby="e-envio"></div>
+          <p id="e-envio" class="erro" role="alert"></p>
+          <button class="principal largo">Receber fatura</button>
+          <button type="button" class="link" data-voltar>Trocar dados</button>
+        </form>
+        <div id="t-pronto" hidden>
+          <h1 tabindex="-1" id="pronto-titulo">Pedido recebido!</h1>
+          <p class="sub" id="pronto-para"></p>
+          <p id="pronto-codigo" class="aviso" hidden></p>
+          <button type="button" id="ver-exemplo" class="link" hidden>Ver como a fatura vai aparecer</button>
+          <button type="button" class="principal largo" data-voltar>Fazer outro pedido</button>
+        </div>
+      </div>
+      <div class="arte" aria-hidden="true">
+        <div class="disco"></div>
+        <div class="papel tras"></div>
+        <div class="papel">
+          <div class="p-topo"><i></i><span>Fatura</span></div>
+          <div class="p-linha"><em></em><em class="c"></em></div>
+          <div class="p-linha"><em class="m"></em><em class="c"></em></div>
+          <div class="p-linha"><em></em><em class="c"></em></div>
+          <div class="p-total"><span>Total</span><b></b></div>
+          <div class="barras"></div>
+        </div>
+        <div class="selo"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Fatura enviada</div>
+      </div>
+    </div>
+  </section>
+  <section class="larg passos">
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h.1M12 9h.1M16 9h.1M8 12h.1M16 12h.1"/></svg><h2>Informe seus dados</h2><p>CPF ou CNPJ e o número do chip TIM.</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20.500 6v12"/></svg><h2>Escolha como receber</h2><p>No chip TIM ou por e-mail.</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.500-4 4.500 4.500 4.500-4.500M5 20h14"/></svg><h2>Receba a fatura</h2><p>Pague ou encaminhe para o financeiro.</p></div>
+  </section>
+</div>
+<section id="t-fatura" class="larg" hidden>
+  <button id="f-voltar" type="button" class="f-voltar">← Voltar</button>
+  <p id="f-exemplo" class="f-exemplo" hidden>Fatura de exemplo. Não dá para pagar.</p>
+  <div id="f-meses" class="f-meses" role="group" aria-label="Escolha a fatura"></div>
+  <article class="f-cartao">
+    <header>
+      <img src="logo-tim.svg" alt="TIM">
+      <div><h1 id="f-mes"></h1><p id="f-venc"></p></div>
+      <div class="f-total"><span>Valor a pagar</span><strong id="f-valor"></strong></div>
+    </header>
+    <div class="f-corpo">
+      <section id="f-pix">
+        <h2>Pague com Pix</h2>
+        <canvas id="f-qr" role="img" aria-label="QR Code do Pix"></canvas>
+        <p>Abra o app do banco e aponte a câmera.</p>
+        <button id="f-copiar-pix" type="button" class="principal">Copiar código Pix</button>
+      </section>
+      <section id="f-boleto">
+        <h2>Pague com código de barras</h2>
+        <div id="f-barras"></div>
+        <p id="f-linha"></p>
+        <button id="f-copiar-linha" type="button" class="sec">Copiar código de barras</button>
+      </section>
+    </div>
+    <div class="f-pdf" id="f-pdf"><h2>Fatura completa</h2><iframe id="f-ver" title="Fatura completa"></iframe><a id="f-abrir" class="principal" target="_blank" rel="noopener">Abrir em tela cheia</a></div>
+  </article>
+</section>
+</main>
+<dialog id="ajuda" aria-labelledby="ajuda-titulo">
+  <h2 id="ajuda-titulo">Tire sua dúvida</h2>
+  <details><summary>Não recebi a fatura</summary><p>Confira o spam do e-mail e se o seu cadastro está atualizado.</p></details>
+  <details><summary>Meu CPF ou CNPJ deu inválido</summary><p>Confira se você digitou os 11 números do CPF ou os 14 do CNPJ.</p></details>
+  <details><summary>Já paguei, mas aparece em aberto</summary><p>O pagamento pode demorar alguns dias úteis para aparecer.</p></details>
+  <p id="contato"></p>
+  <button id="fechar-ajuda" class="principal" type="button">Fechar</button>
+</dialog>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+<script src="qr.js"></script>
+<script src="fatura.js"></script>
+</body>
+</html>
