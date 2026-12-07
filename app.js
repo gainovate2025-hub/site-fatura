@@ -7,7 +7,6 @@ function mostrar(id) { telas.forEach((t) => { $(t).hidden = t !== id }); window.
 const limpar = (v) => v.replace(/[^0-9]/g, '').slice(0, 14)
 function formatar(v) {
   const c = limpar(v)
-  if (c.length <= 11) return [c.slice(0, 3), c.slice(3, 6), c.slice(6, 9)].filter(Boolean).join('.') + (c.length > 9 ? '-' + c.slice(9) : '')
   return [c.slice(0, 2), c.slice(2, 5), c.slice(5, 8)].filter(Boolean).join('.') + (c.length > 8 ? '/' + c.slice(8, 12) : '') + (c.length > 12 ? '-' + c.slice(12) : '')
 }
 const limparTel = (v) => v.replace(/[^0-9]/g, '').slice(0, 11)
@@ -57,9 +56,8 @@ $('telefone').addEventListener('input', (e) => { e.target.value = formatarTel(e.
 $('t-cnpj').addEventListener('submit', (e) => {
   e.preventDefault()
   enviar(e.target, 'e-cnpj', async () => {
-    if (!cnpjValido($('cnpj').value) && !cpfValido($('cnpj').value)) { $('cnpj').focus(); throw new Error('CPF ou CNPJ inválido. Confira os números.') }
-    if (!telefoneValido($('telefone').value)) { $('telefone').focus(); throw new Error('Número inválido. Digite o celular do chip TIM, com o DDD.') }
-    const r = await FONTE.iniciar(limpar($('cnpj').value), limparTel($('telefone').value))
+    if (!cnpjValido($('cnpj').value)) { $('cnpj').focus(); throw new Error('CNPJ inválido. Confira os números.') }
+    const r = await FONTE.iniciar(limpar($('cnpj').value))
     pedido = r.pedido
     // Só aparecem os contatos que existem no cadastro.
     for (const m of ['sms', 'email', 'site']) {
@@ -91,6 +89,7 @@ function avisoSite(agora = new Date()) {
 function mostrarEmail() {
   const m = document.querySelector('[name=metodo]:checked')?.value
   $('bloco-email').hidden = m !== 'email'
+  $('bloco-tel').hidden = m !== 'sms'
   $('aviso-site').hidden = m !== 'site'
   $('aviso-site').textContent = m === 'site' ? avisoSite() : ''
 }
@@ -102,6 +101,12 @@ $('t-envio').addEventListener('submit', (e) => {
     if (!m) throw new Error('Escolha uma opção.')
     const email = m.value === 'email' ? $('email').value.trim().toLowerCase() : ''
     if (m.value === 'email' && !/^[^ @,;]+@[^ @,;]+[.][^ @,;.]{2,}$/.test(email)) { $('email').focus(); throw new Error('E-mail inválido. Confira e digite de novo.') }
+    pedido.telefone = null
+    if (m.value === 'sms') {
+      if (!telefoneValido($('telefone').value)) { $('telefone').focus(); throw new Error('Número inválido. Digite o celular do chip TIM, com o DDD.') }
+      await FONTE.conferirTim(limparTel($('telefone').value))
+      pedido.telefone = limparTel($('telefone').value)
+    }
     const codigo = await FONTE.pedir(pedido, m.value, email)
     $('pronto-codigo').hidden = !codigo
     $('pronto-codigo').textContent = codigo ? 'Guarde o seu código: ' + codigo.replace(/(....)(?=.)/g, '$1-') + '. Com ele você abre a fatura aqui no site, por até 7 dias.' : ''

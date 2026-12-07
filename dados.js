@@ -34,12 +34,12 @@ const FONTE = {
   ],
   mensagem: 'Olá, preciso de ajuda com a minha fatura.',
 
-  // 1º passo: só passa se o chip for TIM. Não consulta cadastro, para
-  // ninguém descobrir se um CPF ou CNPJ é cliente.
-  async iniciar(documento, telefone) {
-    await conferirTim(telefone)
-    return { pedido: { documento, telefone }, sms: 'No chip TIM informado', email: 'No e-mail que você digitar' }
+  // 1º passo: só o CNPJ. Não consulta cadastro, para ninguém descobrir se
+  // um CNPJ é cliente. O número do chip só é pedido se escolher SMS.
+  async iniciar(documento) {
+    return { pedido: { documento }, sms: 'No chip TIM que você digitar', email: 'No e-mail que você digitar' }
   },
+  conferirTim,
 
   // 2º passo: coloca o pedido na fila.
   async pedir(pedido, metodo, email) {
@@ -49,7 +49,7 @@ const FONTE = {
       r = await fetch(SUPABASE_URL + '/rest/v1/rpc/pedir_fatura', {
         method: 'POST',
         headers: { apikey: SUPABASE_CHAVE, Authorization: 'Bearer ' + SUPABASE_CHAVE, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_documento: pedido.documento, p_telefone: pedido.telefone, p_metodo: metodo, p_email: email || null }),
+        body: JSON.stringify({ p_documento: pedido.documento, p_telefone: pedido.telefone || null, p_metodo: metodo, p_email: email || null }),
       })
     } catch { throw new Error('Sem conexão. Tente de novo.') }
     if (r.ok) return r.json().catch(() => null)
