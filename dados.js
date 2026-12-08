@@ -37,7 +37,7 @@ const FONTE = {
   // 1º passo: só o CNPJ. Não consulta cadastro, para ninguém descobrir se
   // um CNPJ é cliente. O número do chip só é pedido se escolher SMS.
   async iniciar(documento) {
-    return { pedido: { documento }, sms: 'No chip TIM que você digitar', email: 'No e-mail que você digitar' }
+    return { pedido: { documento }, sms: 'No chip TIM que você digitar', email: 'No e-mail que você digitar', site: 'A fatura abre aqui na tela' }
   },
   conferirTim,
 
@@ -55,6 +55,18 @@ const FONTE = {
     if (r.ok) return r.json().catch(() => null)
     const e = await r.json().catch(() => ({}))
     throw new Error(e.code === 'P0001' ? e.message : 'Não deu certo. Tente de novo em alguns minutos.')
+  },
+
+  // Impressão: pergunta se a fatura do pedido já ficou pronta.
+  // Devolve { status, faturas } ou null se o código não existir.
+  async situacao(codigo) {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/ver_fatura_site', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_CHAVE, Authorization: 'Bearer ' + SUPABASE_CHAVE, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_codigo: codigo }),
+    })
+    if (!r.ok) throw new Error('Sem conexão.')
+    return r.json()
   },
 
   // Abre a fatura pelo código do pedido.

@@ -91,7 +91,7 @@ function mostrarEmail() {
   $('bloco-email').hidden = m !== 'email'
   $('bloco-tel').hidden = m !== 'sms'
   $('aviso-site').hidden = m !== 'site'
-  $('aviso-site').textContent = m === 'site' ? avisoSite() : ''
+  $('aviso-site').textContent = m === 'site' ? 'Fique nesta tela: em 1 a 2 minutos a fatura abre aqui para você ver e imprimir.' : ''
 }
 document.querySelectorAll('[name=metodo]').forEach((x) => x.addEventListener('change', mostrarEmail))
 $('t-envio').addEventListener('submit', (e) => {
@@ -108,14 +108,46 @@ $('t-envio').addEventListener('submit', (e) => {
       pedido.telefone = limparTel($('telefone').value)
     }
     const codigo = await FONTE.pedir(pedido, m.value, email)
-    $('pronto-codigo').hidden = !codigo
-    $('pronto-codigo').textContent = codigo ? 'Guarde o seu código: ' + codigo.replace(/(....)(?=.)/g, '$1-') + '. Com ele você abre a fatura aqui no site, por até 7 dias.' : ''
-    $('pronto-para').textContent = m.value === 'site' ? avisoSite() : 'Vamos enviar sua fatura por ' + (m.value === 'sms' ? 'SMS.' : 'e-mail.')
-    $('ver-exemplo').hidden = !(FONTE.demonstracao && m.value === 'site')
+    $('pronto-codigo').hidden = true
+    $('ver-exemplo').hidden = true
+    if (m.value === 'site') {
+      if (!codigo) throw new Error('Não deu certo. Tente de novo em alguns minutos.')
+      $('pronto-titulo').textContent = 'Buscando sua fatura…'
+      $('pronto-para').textContent = 'Fique nesta tela. Leva de 1 a 2 minutos por fatura.'
+      mostrar('t-pronto')
+      esperarFatura(codigo)
+      return
+    }
+    $('pronto-titulo').textContent = 'Pedido recebido!'
+    $('pronto-para').textContent = 'Vamos enviar sua fatura por ' + (m.value === 'sms' ? 'SMS.' : 'e-mail.')
     mostrar('t-pronto')
     $('pronto-titulo').focus()
   })
 })
+// Impressão: pergunta a cada 5 s se a fatura ficou pronta (até 12 min;
+// com várias faturas o Portal demora mais).
+async function esperarFatura(codigo) {
+  const fim = Date.now() + 12 * 60000
+  while (Date.now() < fim) {
+    await new Promise((ok) => setTimeout(ok, 5000))
+    if ($('t-pronto').hidden) return // o cliente voltou
+    let d = null
+    try { d = await FONTE.situacao(codigo) } catch { continue }
+    if (!d) break
+    if (d.status === 'enviado' && d.faturas.length) {
+      $('pronto-titulo').textContent = 'Pronto!'
+      $('pronto-para').textContent = ''
+      return abrirFatura(d.faturas.map((f) => ({ ...f, valor: Number(String(f.valor).replace(/[^0-9]/g, '')) / 100 })))
+    }
+    if (d.status === 'erro' || d.status === 'conferir' || d.status === 'enviado') {
+      $('pronto-titulo').textContent = 'Não achamos a fatura'
+      $('pronto-para').textContent = 'Não encontramos fatura em aberto para esse CNPJ. Fale com a gente pelo WhatsApp.'
+      return
+    }
+  }
+  $('pronto-titulo').textContent = 'Está demorando mais que o normal'
+  $('pronto-para').textContent = 'Tente de novo em alguns minutos ou fale com a gente pelo WhatsApp.'
+}
 $('tenho-codigo').onclick = () => { mostrar('t-codigo'); $('codigo').focus() }
 $('t-codigo').addEventListener('submit', (e) => {
   e.preventDefault()

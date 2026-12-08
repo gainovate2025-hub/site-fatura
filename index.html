@@ -25,7 +25,7 @@
       <div class="esq">
         <form id="t-cnpj" novalidate>
           <h1>A fatura da sua empresa, sem espera.</h1>
-          <p class="sub">Digite o CNPJ da empresa e receba a fatura por SMS ou e-mail.</p>
+          <p class="sub">Digite o CNPJ da empresa e receba a fatura por SMS, e-mail ou impressão.</p>
           <div class="busca">
             <div class="bloco"><label for="cnpj">CNPJ</label><input id="cnpj" inputmode="numeric" autocomplete="off" placeholder="Só números" maxlength="18" aria-describedby="e-cnpj"></div>
             <button class="principal">Ver fatura</button>
@@ -43,12 +43,12 @@
         </form>
         <form id="t-envio" novalidate hidden>
           <h1>Como você quer receber?</h1>
-          <p class="sub">Por SMS ou e-mail.</p>
+          <p class="sub">Por SMS, e-mail ou impressão aqui na tela.</p>
           <fieldset class="opcoes">
             <legend>Escolha uma opção</legend>
             <label class="opcao" id="op-sms"><input type="radio" name="metodo" value="sms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8.500 10.500h.1M12 10.500h.1M15.500 10.500h.1"/></svg><span><b>SMS</b><small id="para-sms"></small></span></label>
             <label class="opcao" id="op-email"><input type="radio" name="metodo" value="email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6h17v12h-17zM4 7l8 6 8-6"/></svg><span><b>E-mail</b><small id="para-email"></small></span></label>
-            <label class="opcao" id="op-site" hidden><input type="radio" name="metodo" value="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM3 9h18M9 21h6M12 17v4"/></svg><span><b>Ver no site</b><small id="para-site"></small></span></label>
+            <label class="opcao" id="op-site"><input type="radio" name="metodo" value="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM3 9h18M9 21h6M12 17v4"/></svg><span><b>Impressão</b><small id="para-site"></small></span></label>
           </fieldset>
           <p id="aviso-site" class="aviso" role="status" hidden></p>
           <div class="bloco" id="bloco-tel" hidden><label for="telefone">Número do chip TIM</label><input id="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15" aria-describedby="e-envio"></div>
@@ -82,7 +82,7 @@
   </section>
   <section class="larg passos">
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h.1M12 9h.1M16 9h.1M8 12h.1M16 12h.1"/></svg><h2>Informe seus dados</h2><p>Só o CNPJ da empresa.</p></div>
-    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20.500 6v12"/></svg><h2>Escolha como receber</h2><p>No chip TIM ou por e-mail.</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20.500 6v12"/></svg><h2>Escolha como receber</h2><p>Por SMS, e-mail ou impressão na tela.</p></div>
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.500-4 4.500 4.500 4.500-4.500M5 20h14"/></svg><h2>Receba a fatura</h2><p>Pague ou encaminhe para o financeiro.</p></div>
   </section>
 </div>
